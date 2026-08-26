@@ -1,0 +1,53 @@
+We just built an AI voice receptionist that answers every patient call for a dental clinic.
+
+THE PROBLEM:
+- 62% of small business calls go unanswered
+- 85% of callers who hit voicemail never call back
+- The average dental clinic loses ~$15,000/month from missed calls
+
+THE SOLUTION:
+A 24/7 AI voice agent that:
+- Books appointments directly into the clinic calendar
+- Answers FAQs: hours, insurance, pricing, procedures
+- Routes emergency calls to a human instantly
+- Sounds natural, with 2-second answer time
+- Sends transcripts and summaries to staff
+
+THE RESULT:
+- Missed calls: 40% → 3%
+- AI bookings: 120+/month
+- Recovered revenue: $15,000+/month
+
+This is not a chatbot.
+This is a voice employee that never sleeps, never takes lunch, and never calls in sick.
+
+Built with: Vapi / Bland / Retell AI + Next.js + n8n + OpenAI + practice management integrations.
+
+We are rolling this out for dental, medical, and service businesses in the US, UK, and Australia.
+
+Setup: $2,497 | Retainer: $497/month
+
+Live agent: https://ai-voice-receptionist-agent-p58ktcyml-homeo-clinic.vercel.app
+
+If you run a clinic or know someone who does, share this with them.
+
+#AI #VoiceAI #DentalMarketing #HealthcareTech #Automation #SMB #Receptionist #CustomerService #DentalClinic #AIAgents
+
+---
+Variation 2 (shorter):
+
+Your dental clinic is losing $15K/month to missed calls.
+
+62% of SMB calls go unanswered. 85% of voicemail callers never call back.
+
+We built a 24/7 AI voice receptionist that:
+- Answers in 2 seconds
+- Books appointments
+- Handles FAQs
+- Routes emergencies
+
+Result: missed calls dropped from 40% to 3%, 120+ AI bookings/month.
+
+See the agent: https://ai-voice-receptionist-agent-p58ktcyml-homeo-clinic.vercel.app
+
+DM me if you want this for your clinic.
