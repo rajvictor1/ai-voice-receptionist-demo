@@ -1,0 +1,330 @@
+{
+  "name": "AI Voice Receptionist - Dental Clinic",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "voice-agent-webhook",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-1",
+      "name": "Voice AI Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "voice-agent-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract the caller's input and session data\nconst body = $input.first().json.body || {};\nconst callerMessage = body.message || body.transcript || \"Hello\";\nconst callerPhone = body.from || body.phone || body.caller_id || \"+1-unknown\";\nconst sessionId = body.sessionId || body.call_id || Date.now().toString();\n\nreturn [\n  {\n    json: {\n      callerMessage,\n      callerPhone,\n      sessionId,\n      clinicContext: \"Bright Smile Dental. Hours: Mon-Fri 9AM-6PM, Sat 9AM-2PM. Services: cleanings, fillings, crowns, emergency dentistry. Insurance: Delta Dental, Cigna, MetLife.\"\n    }\n  }\n];"
+      },
+      "id": "code-1",
+      "name": "Extract Caller Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "options": {},
+        "messages": {
+          "message": [
+            {
+              "role": "system",
+              "content": "You are a friendly, professional AI receptionist for a dental clinic. Your job:\n1. Classify the caller's intent into one of: book_appointment, ask_question, emergency, other.\n2. Respond naturally in 1-2 sentences.\n3. If booking, ask for preferred day/time and confirm the clinic can help.\n4. If emergency, immediately say you will transfer them and ask them to hold.\n5. If question, answer using the clinic context provided.\n\nReturn a JSON object with keys: intent, reply, needs_transfer (boolean)."
+            },
+            {
+              "role": "user",
+              "content": "=Caller said: {{ $json.callerMessage }}\nClinic context: {{ $json.clinicContext }}"
+            }
+          ]
+        }
+      },
+      "id": "openai-1",
+      "name": "OpenAI Intent + Reply",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [680, 300],
+      "credentials": {
+        "openAiApi": {
+          "id": "OPENAI_API_KEY",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse OpenAI response into structured JSON\nconst raw = $input.first().json.message?.content || $input.first().json.content || $input.first().json.choices?.[0]?.message?.content || '{}';\nlet parsed;\ntry {\n  parsed = JSON.parse(raw);\n} catch (e) {\n  parsed = { intent: 'other', reply: raw, needs_transfer: false };\n}\nreturn [{ json: parsed }];"
+      },
+      "id": "code-2",
+      "name": "Parse AI Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "=",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-1",
+              "leftValue": "={{ $json.intent }}",
+              "rightValue": "book_appointment",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      },
+      "id": "if-1",
+      "name": "Is Booking?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1140, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.clinic-calendar.example.com/v1/slots",
+        "sendBody": true,
+        "contentType": "json",
+        "body": {
+          "date": "={{ $now.format('YYYY-MM-DD') }}",
+          "days": 7,
+          "service": "cleaning"
+        },
+        "options": {}
+      },
+      "id": "http-1",
+      "name": "Check Calendar Slots",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1380, 180]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Fallback: if no real calendar, return mock slots\nconst slots = $input.first().json.body || $input.first().json.data;\nif (slots && slots.length) {\n  return [{ json: { availableSlots: slots.slice(0, 3) } }];\n}\n\n// Mock slots for demo\nconst tomorrow = new Date();\ntomorrow.setDate(tomorrow.getDate() + 1);\nconst format = (d, t) => d.toISOString().split('T')[0] + 'T' + t;\nreturn [{\n  json: {\n    availableSlots: [\n      format(tomorrow, '10:00:00'),\n      format(tomorrow, '14:00:00'),\n      format(tomorrow, '16:30:00')\n    ]\n  }\n}];"
+      },
+      "id": "code-3",
+      "name": "Prepare Slots",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1620, 180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.clinic-calendar.example.com/v1/appointments",
+        "sendBody": true,
+        "contentType": "json",
+        "body": {
+          "patientPhone": "={{ $('Extract Caller Input').item.json.callerPhone }}",
+          "slot": "={{ $json.availableSlots[0] }}",
+          "service": "cleaning",
+          "source": "ai_voice_agent"
+        },
+        "options": {}
+      },
+      "id": "http-2",
+      "name": "Book Appointment",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1860, 180]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build final response for voice AI\nconst intentData = $('Parse AI Response').item.json;\nconst caller = $('Extract Caller Input').item.json;\nlet reply = intentData.reply;\nlet bookedSlot = null;\n\nif (intentData.intent === 'book_appointment') {\n  const slot = $input.first().json.appointment?.slot || $input.first().json.availableSlots?.[0];\n  bookedSlot = slot;\n  if (slot) {\n    const dateTime = new Date(slot);\n    const dateStr = dateTime.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });\n    const timeStr = dateTime.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });\n    reply += ` I've booked you for ${dateStr} at ${timeStr}. We will send a confirmation text shortly.`;\n  }\n}\n\nreturn [{\n  json: {\n    reply,\n    intent: intentData.intent,\n    callerPhone: caller.callerPhone,\n    bookedSlot,\n    needsTransfer: intentData.needs_transfer\n  }\n}];"
+      },
+      "id": "code-4",
+      "name": "Build Voice Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1380, 420]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ message: $('Build Voice Response').item.json.reply, end_call: $('Build Voice Response').item.json.needsTransfer }) }}",
+        "options": {}
+      },
+      "id": "respond-1",
+      "name": "Respond to Voice AI",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [2100, 420]
+    },
+    {
+      "parameters": {
+        "channel": "#clinic-alerts",
+        "text": "=🦷 New AI voice interaction\n\nIntent: {{ $('Build Voice Response').item.json.intent }}\nPhone: {{ $('Build Voice Response').item.json.callerPhone }}\nBooked: {{ $('Build Voice Response').item.json.bookedSlot || 'N/A' }}\nNeeds transfer: {{ $('Build Voice Response').item.json.needsTransfer ? 'YES' : 'No' }}\n\nReply sent: {{ $('Build Voice Response').item.json.reply }}",
+        "otherOptions": {},
+        "attachments": []
+      },
+      "id": "slack-1",
+      "name": "Notify Staff on Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.1,
+      "position": [1860, 420],
+      "credentials": {
+        "slackApi": {
+          "id": "SLACK_API_KEY",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// This branch handles non-booking intents\nreturn $input.all();"
+      },
+      "id": "code-5",
+      "name": "Pass Through",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1140, 540]
+    }
+  ],
+  "connections": {
+    "Voice AI Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract Caller Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Caller Input": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Intent + Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Intent + Reply": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Response": {
+      "main": [
+        [
+          {
+            "node": "Is Booking?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Booking?": {
+      "main": [
+        [
+          {
+            "node": "Check Calendar Slots",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pass Through",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Calendar Slots": {
+      "main": [
+        [
+          {
+            "node": "Prepare Slots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Slots": {
+      "main": [
+        [
+          {
+            "node": "Book Appointment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book Appointment": {
+      "main": [
+        [
+          {
+            "node": "Build Voice Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pass Through": {
+      "main": [
+        [
+          {
+            "node": "Build Voice Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Voice Response": {
+      "main": [
+        [
+          {
+            "node": "Notify Staff on Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Staff on Slack": {
+      "main": [
+        [
+          {
+            "node": "Respond to Voice AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": []
+}
