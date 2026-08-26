@@ -11,62 +11,34 @@ This folder contains the real n8n automation backend for the AI voice receptioni
 5. **Notifies staff** on Slack with call summary
 6. **Responds** back to the voice AI provider with the spoken reply
 
-## Flow diagram
+## Files
 
-```
-Voice AI Webhook
-      |
-Extract Caller Input
-      |
-OpenAI Intent + Reply
-      |
-Parse AI Response
-      |
-   Is Booking?
-   /         \
-Yes          No
- |            |
-Check        Pass Through
-Calendar       |
-Slots          |
- |             |
-Prepare        |
-Slots          |
- |             |
-Book           |
-Appointment    |
- \            /
-  \          /
-   Build Voice Response
-          |
-   Notify Staff on Slack
-          |
-   Respond to Voice AI
-```
+| File | Purpose |
+|------|---------|
+| `ai-voice-receptionist-mock.json` | **Fully working test workflow** with mock OpenAI/Slack/Calendar — no API keys needed |
+| `ai-voice-receptionist-workflow.json` | **Production workflow template** with real OpenAI/Slack/Calendar HTTP nodes — needs API keys |
+| `README.md` | This documentation |
 
-## How to import
+## Quick start — run the mock workflow
 
-1. Start n8n locally or in cloud
-2. Go to **Workflows → Add Workflow**
-3. Click the **⋯ menu → Import from file**
-4. Select `ai-voice-receptionist-workflow.json`
-5. Configure credentials:
-   - **OpenAI API key**
-   - **Slack API key**
-   - **Calendar/practice management API** (replace example URLs with real ones)
-   - **Voice AI provider webhook** (Vapi/Bland/Retell)
+1. Start n8n locally:
+   ```bash
+   cd /tmp/n8n-local
+   npx n8n start
+   ```
+2. Open http://localhost:5678
+3. Import `ai-voice-receptionist-mock.json`
+4. Activate the workflow
+5. Test with curl:
+   ```bash
+   curl -X POST http://localhost:5678/webhook/voice-agent-mock \
+     -H "Content-Type: application/json" \
+     -d '{"message":"I want to book a cleaning appointment","phone":"+15551234567","sessionId":"test-001"}'
+   ```
 
-## Webhook URL
+## Production setup
 
-After activating the workflow, n8n will provide a webhook URL like:
-
-```
-https://your-n8n-instance/webhook/voice-agent-webhook
-```
-
-Use this as the webhook destination in your voice AI provider dashboard.
-
-## Required API keys
+Use `ai-voice-receptionist-workflow.json` and configure:
 
 | Service | Key | Where to get |
 |---------|-----|--------------|
@@ -75,28 +47,26 @@ Use this as the webhook destination in your voice AI provider dashboard.
 | Calendar | Practice management API | Dentrix / Open Dental / Cal.com / Google Calendar |
 | Voice provider | Provider API key | Vapi / Bland / Retell AI |
 
-## Mock vs. real
+## Webhook URL
 
-By default the workflow includes:
-- **Mock calendar slots** for safe testing
-- **Example calendar API URLs** that must be replaced
+After activating, n8n provides:
 
-Before production:
-1. Replace `https://api.clinic-calendar.example.com` with your real practice management system API
-2. Update the clinic context in the "Extract Caller Input" node
-3. Test with a real voice AI provider account
-4. Enable HIPAA compliance (BAA with voice provider, encryption, audit logs)
-
-## Local testing
-
-Trigger the webhook manually with curl:
-
-```bash
-curl -X POST https://your-n8n-instance/webhook/voice-agent-webhook \
-  -H "Content-Type: application/json" \
-  -d '{
-    "message": "I want to book a cleaning appointment",
-    "phone": "+15551234567",
-    "sessionId": "test-001"
-  }'
 ```
+https://your-n8n-instance/webhook/voice-agent-webhook
+```
+
+Use this in your voice AI provider dashboard.
+
+## Important notes
+
+- Mock workflow simulates AI responses so you can test the full flow immediately
+- Production workflow uses real OpenAI, Slack, and calendar integrations
+- Always sign a BAA and enable encryption/audit logs for HIPAA compliance
+- Replace example calendar API URLs with your real practice management system
+
+## Local n8n instance
+
+Currently running on this machine:
+- **Path:** `/tmp/n8n-local/`
+- **URL:** http://localhost:5678/
+- **Started via:** `npx n8n start` (npm install, not Docker)

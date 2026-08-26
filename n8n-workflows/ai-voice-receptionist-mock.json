@@ -1,0 +1,247 @@
+{
+  "name": "AI Voice Receptionist - MOCK TEST (no API keys)",
+  "id": "0921c6e4-2cb5-4edb-9ee2-341adf9e09bb",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "voice-agent-mock",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-96718666",
+      "name": "Voice AI Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst body = $input.first().json.body || {};\nconst callerMessage = body.message || body.transcript || \"Hello\";\nconst callerPhone = body.phone || body.from || body.caller_id || \"+1-unknown\";\nconst sessionId = body.sessionId || body.call_id || Date.now().toString();\n\nreturn [{\n  json: {\n    callerMessage,\n    callerPhone,\n    sessionId,\n    clinicContext: \"Bright Smile Dental. Hours: Mon-Fri 9AM-6PM, Sat 9AM-2PM. Services: cleanings, fillings, crowns, emergency dentistry. Insurance: Delta Dental, Cigna, MetLife.\"\n  }\n}];\n"
+      },
+      "id": "code-b8571f66",
+      "name": "Extract Caller Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst input = $input.first().json;\nconst msg = input.callerMessage.toLowerCase();\n\nlet intent = \"other\";\nlet reply = \"\";\nlet needsTransfer = false;\n\nif (msg.includes(\"book\") || msg.includes(\"appointment\") || msg.includes(\"cleaning\") || msg.includes(\"schedule\")) {\n  intent = \"book_appointment\";\n  reply = \"I'd be happy to book that for you. We have slots available tomorrow. Let me prepare the options.\";\n} else if (msg.includes(\"emergency\") || msg.includes(\"pain\") || msg.includes(\"urgent\")) {\n  intent = \"emergency\";\n  reply = \"That sounds urgent. I'm transferring you to our on-call team now. Please hold.\";\n  needsTransfer = true;\n} else if (msg.includes(\"hour\") || msg.includes(\"open\") || msg.includes(\"insurance\") || msg.includes(\"price\")) {\n  intent = \"ask_question\";\n  reply = \"We are open Monday through Friday 9 AM to 6 PM, and Saturday 9 AM to 2 PM. We accept Delta Dental, Cigna, and MetLife.\";\n} else {\n  reply = \"Thank you for calling Bright Smile Dental. How can I help you today?\";\n}\n\nreturn [{\n  json: { intent, reply, needsTransfer, callerMessage: input.callerMessage, callerPhone: input.callerPhone, sessionId: input.sessionId }\n}];\n"
+      },
+      "id": "code-ea1a3a4b",
+      "name": "Mock OpenAI Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "=",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-1",
+              "leftValue": "={{ $json.intent }}",
+              "rightValue": "book_appointment",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      },
+      "id": "if-afb0e40b",
+      "name": "Is Booking?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst tomorrow = new Date();\ntomorrow.setDate(tomorrow.getDate() + 1);\nconst d = tomorrow.toISOString().split('T')[0];\nreturn [{\n  json: {\n    availableSlots: [`${d}T10:00:00`, `${d}T14:00:00`, `${d}T16:30:00`]\n  }\n}];\n"
+      },
+      "id": "code-b8e79c26",
+      "name": "Mock Calendar Slots",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst slot = $input.first().json.availableSlots[0];\nconst d = new Date(slot);\nconst dateStr = d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });\nconst timeStr = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });\nreturn [{\n  json: { bookedSlot: slot, dateStr, timeStr, appointmentId: \"APT-\" + Date.now() }\n}];\n"
+      },
+      "id": "code-76e375e8",
+      "name": "Mock Book Appointment",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst ai = $('Mock OpenAI Response').item.json;\nconst booking = $input.first().json;\nlet reply = ai.reply;\nif (ai.intent === 'book_appointment' && booking.bookedSlot) {\n  reply += ` I've booked you for ${booking.dateStr} at ${booking.timeStr}. Your confirmation number is ${booking.appointmentId}. We will send a text confirmation shortly.`;\n}\nreturn [{\n  json: {\n    reply,\n    intent: ai.intent,\n    callerPhone: ai.callerPhone,\n    sessionId: ai.sessionId,\n    bookedSlot: booking.bookedSlot || null,\n    appointmentId: booking.appointmentId || null,\n    needsTransfer: ai.needsTransfer\n  }\n}];\n"
+      },
+      "id": "code-e4788a55",
+      "name": "Build Voice Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst result = $input.first().json;\nconst slackMessage = `\ud83e\uddb7 *New AI Voice Interaction*\n\nIntent: ${result.intent}\nPhone: ${result.callerPhone}\nBooked: ${result.bookedSlot || 'N/A'}\nConfirmation: ${result.appointmentId || 'N/A'}\nNeeds Transfer: ${result.needsTransfer ? 'YES' : 'No'}\n\nReply sent: ${result.reply}`;\nconsole.log(\"[MOCK SLACK]\", slackMessage);\nreturn [{ json: { slackSent: true, slackMessage, ...result } }];\n"
+      },
+      "id": "code-4e607c3f",
+      "name": "Mock Slack Notify",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ message: $('Mock Slack Notify').item.json.reply, intent: $('Mock Slack Notify').item.json.intent, bookedSlot: $('Mock Slack Notify').item.json.bookedSlot, appointmentId: $('Mock Slack Notify').item.json.appointmentId, needsTransfer: $('Mock Slack Notify').item.json.needsTransfer }) }}",
+        "options": {}
+      },
+      "id": "respond-8d8ba3eb",
+      "name": "Respond to Voice AI",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "Voice AI Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract Caller Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Caller Input": {
+      "main": [
+        [
+          {
+            "node": "Mock OpenAI Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mock OpenAI Response": {
+      "main": [
+        [
+          {
+            "node": "Is Booking?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Booking?": {
+      "main": [
+        [
+          {
+            "node": "Mock Calendar Slots",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Voice Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mock Calendar Slots": {
+      "main": [
+        [
+          {
+            "node": "Mock Book Appointment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mock Book Appointment": {
+      "main": [
+        [
+          {
+            "node": "Build Voice Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Voice Response": {
+      "main": [
+        [
+          {
+            "node": "Mock Slack Notify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mock Slack Notify": {
+      "main": [
+        [
+          {
+            "node": "Respond to Voice AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

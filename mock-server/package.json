@@ -1,0 +1,13 @@
+{
+  "name": "ai-voice-receptionist-mock-server",
+  "version": "1.0.0",
+  "description": "Mock backend server that simulates the n8n AI voice receptionist workflow",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

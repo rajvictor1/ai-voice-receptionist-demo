@@ -12,7 +12,10 @@
       "name": "Voice AI Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1,
-      "position": [240, 300],
+      "position": [
+        240,
+        300
+      ],
       "webhookId": "voice-agent-webhook"
     },
     {
@@ -23,7 +26,10 @@
       "name": "Extract Caller Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [460, 300]
+      "position": [
+        460,
+        300
+      ]
     },
     {
       "parameters": {
@@ -46,7 +52,10 @@
       "name": "OpenAI Intent + Reply",
       "type": "n8n-nodes-base.openAi",
       "typeVersion": 1,
-      "position": [680, 300],
+      "position": [
+        680,
+        300
+      ],
       "credentials": {
         "openAiApi": {
           "id": "OPENAI_API_KEY",
@@ -62,7 +71,10 @@
       "name": "Parse AI Response",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [900, 300]
+      "position": [
+        900,
+        300
+      ]
     },
     {
       "parameters": {
@@ -89,7 +101,10 @@
       "name": "Is Booking?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [1140, 300]
+      "position": [
+        1140,
+        300
+      ]
     },
     {
       "parameters": {
@@ -108,7 +123,10 @@
       "name": "Check Calendar Slots",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.1,
-      "position": [1380, 180]
+      "position": [
+        1380,
+        180
+      ]
     },
     {
       "parameters": {
@@ -118,7 +136,10 @@
       "name": "Prepare Slots",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1620, 180]
+      "position": [
+        1620,
+        180
+      ]
     },
     {
       "parameters": {
@@ -138,7 +159,10 @@
       "name": "Book Appointment",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.1,
-      "position": [1860, 180]
+      "position": [
+        1860,
+        180
+      ]
     },
     {
       "parameters": {
@@ -148,7 +172,10 @@
       "name": "Build Voice Response",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1380, 420]
+      "position": [
+        1380,
+        420
+      ]
     },
     {
       "parameters": {
@@ -160,12 +187,15 @@
       "name": "Respond to Voice AI",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
-      "position": [2100, 420]
+      "position": [
+        2100,
+        420
+      ]
     },
     {
       "parameters": {
         "channel": "#clinic-alerts",
-        "text": "=🦷 New AI voice interaction\n\nIntent: {{ $('Build Voice Response').item.json.intent }}\nPhone: {{ $('Build Voice Response').item.json.callerPhone }}\nBooked: {{ $('Build Voice Response').item.json.bookedSlot || 'N/A' }}\nNeeds transfer: {{ $('Build Voice Response').item.json.needsTransfer ? 'YES' : 'No' }}\n\nReply sent: {{ $('Build Voice Response').item.json.reply }}",
+        "text": "=\ud83e\uddb7 New AI voice interaction\n\nIntent: {{ $('Build Voice Response').item.json.intent }}\nPhone: {{ $('Build Voice Response').item.json.callerPhone }}\nBooked: {{ $('Build Voice Response').item.json.bookedSlot || 'N/A' }}\nNeeds transfer: {{ $('Build Voice Response').item.json.needsTransfer ? 'YES' : 'No' }}\n\nReply sent: {{ $('Build Voice Response').item.json.reply }}",
         "otherOptions": {},
         "attachments": []
       },
@@ -173,7 +203,10 @@
       "name": "Notify Staff on Slack",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.1,
-      "position": [1860, 420],
+      "position": [
+        1860,
+        420
+      ],
       "credentials": {
         "slackApi": {
           "id": "SLACK_API_KEY",
@@ -189,7 +222,10 @@
       "name": "Pass Through",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1140, 540]
+      "position": [
+        1140,
+        540
+      ]
     }
   ],
   "connections": {
@@ -326,5 +362,7 @@
     "executionOrder": "v1"
   },
   "staticData": null,
-  "tags": []
+  "tags": [],
+  "id": "654df7e0-38e5-4c58-ab36-56901eaf3012",
+  "active": false
 }
