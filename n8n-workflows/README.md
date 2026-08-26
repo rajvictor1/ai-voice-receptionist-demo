@@ -2,7 +2,7 @@
 
 This folder contains the real n8n automation backend for the AI voice receptionist.
 
-![n8n Workflow Diagram](n8n-workflow-diagram.svg)
+![n8n Workflow Diagram](n8n-workflow-diagram.png)
 
 ## What it does
 
