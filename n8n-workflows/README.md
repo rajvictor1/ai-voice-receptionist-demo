@@ -2,6 +2,8 @@
 
 This folder contains the real n8n automation backend for the AI voice receptionist.
 
+![n8n Workflow Diagram](n8n-workflow-diagram.svg)
+
 ## What it does
 
 1. **Receives webhook** from voice AI provider (Vapi / Bland / Retell AI)
@@ -17,6 +19,7 @@ This folder contains the real n8n automation backend for the AI voice receptioni
 |------|---------|
 | `ai-voice-receptionist-mock.json` | **Fully working test workflow** with mock OpenAI/Slack/Calendar — no API keys needed |
 | `ai-voice-receptionist-workflow.json` | **Production workflow template** with real OpenAI/Slack/Calendar HTTP nodes — needs API keys |
+| `n8n-workflow-diagram.svg` | **Visual diagram** of the workflow flow |
 | `README.md` | This documentation |
 
 ## Quick start — run the mock workflow
@@ -70,3 +73,7 @@ Currently running on this machine:
 - **Path:** `/tmp/n8n-local/`
 - **URL:** http://localhost:5678/
 - **Started via:** `npx n8n start` (npm install, not Docker)
+
+## Screenshot
+
+A real n8n UI screenshot can be added here once the Chrome remote debugging permission is approved. The diagram above shows the exact same flow.

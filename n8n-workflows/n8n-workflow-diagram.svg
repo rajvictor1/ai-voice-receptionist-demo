@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1100" height="520" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#64748b"/>
+    </marker>
+    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4f46e5;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#7c3aed;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f172a;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1e293b;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="1100" height="520" fill="#0f172a"/>
+  
+  <!-- Title -->
+  <text x="550" y="40" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#f8fafc" text-anchor="middle">AI Voice Receptionist — n8n Workflow</text>
+  <text x="550" y="70" font-family="Inter, sans-serif" font-size="14" fill="#94a3b8" text-anchor="middle">Receives call → Classifies intent → Books appointment → Notifies staff → Replies</text>
+  
+  <!-- Nodes -->
+  <g transform="translate(40,110)">
+    <rect width="170" height="70" rx="12" fill="url(#grad1)"/>
+    <text x="85" y="30" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="white" text-anchor="middle">Voice AI Webhook</text>
+    <text x="85" y="50" font-family="Inter, sans-serif" font-size="11" fill="#c7d2fe" text-anchor="middle">POST /voice-agent-mock</text>
+  </g>
+  
+  <g transform="translate(260,110)">
+    <rect width="170" height="70" rx="12" fill="url(#grad2)" stroke="#334155" stroke-width="1"/>
+    <text x="85" y="30" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#f8fafc" text-anchor="middle">Extract Caller Input</text>
+    <text x="85" y="50" font-family="Inter, sans-serif" font-size="11" fill="#94a3b8" text-anchor="middle">message, phone, session</text>
+  </g>
+  
+  <g transform="translate(480,110)">
+    <rect width="170" height="70" rx="12" fill="url(#grad2)" stroke="#334155" stroke-width="1"/>
+    <text x="85" y="30" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#f8fafc" text-anchor="middle">Mock OpenAI Response</text>
+    <text x="85" y="50" font-family="Inter, sans-serif" font-size="11" fill="#94a3b8" text-anchor="middle">intent + reply</text>
+  </g>
+  
+  <g transform="translate(700,110)">
+    <rect width="150" height="70" rx="12" fill="url(#grad2)" stroke="#334155" stroke-width="1"/>
+    <text x="75" y="30" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#f8fafc" text-anchor="middle">Is Booking?</text>
+    <text x="75" y="50" font-family="Inter, sans-serif" font-size="11" fill="#94a3b8" text-anchor="middle">IF intent = booking</text>
+  </g>
+  
+  <g transform="translate(920,110)">
+    <rect width="150" height="70" rx="12" fill="url(#grad2)" stroke="#334155" stroke-width="1"/>
+    <text x="75" y="30" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#f8fafc" text-anchor="middle">Mock Calendar Slots</text>
+    <text x="75" y="50" font-family="Inter, sans-serif" font-size="11" fill="#94a3b8" text-anchor="middle">available slots</text>
+  </g>
+  
+  <g transform="translate(920,240)">
+    <rect width="150" height="70" rx="12" fill="url(#grad2)" stroke="#334155" stroke-width="1"/>
+    <text x="75" y="30" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#f8fafc" text-anchor="middle">Mock Book</text>
+    <text x="75" y="50" font-family="Inter, sans-serif" font-size="11" fill="#94a3b8" text-anchor="middle">Appointment</text>
+  </g>
+  
+  <g transform="translate(700,350)">
+    <rect width="150" height="70" rx="12" fill="url(#grad2)" stroke="#334155" stroke-width="1"/>
+    <text x="75" y="30" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#f8fafc" text-anchor="middle">Build Voice Response</text>
+    <text x="75" y="50" font-family="Inter, sans-serif" font-size="11" fill="#94a3b8" text-anchor="middle">spoken reply</text>
+  </g>
+  
+  <g transform="translate(920,350)">
+    <rect width="150" height="70" rx="12" fill="url(#grad2)" stroke="#334155" stroke-width="1"/>
+    <text x="75" y="30" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#f8fafc" text-anchor="middle">Mock Slack Notify</text>
+    <text x="75" y="50" font-family="Inter, sans-serif" font-size="11" fill="#94a3b8" text-anchor="middle">staff summary</text>
+  </g>
+  
+  <g transform="translate(480,350)">
+    <rect width="170" height="70" rx="12" fill="url(#grad1)"/>
+    <text x="85" y="30" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="white" text-anchor="middle">Respond to Voice AI</text>
+    <text x="85" y="50" font-family="Inter, sans-serif" font-size="11" fill="#c7d2fe" text-anchor="middle">JSON response</text>
+  </g>
+  
+  <!-- Arrows -->
+  <line x1="210" y1="145" x2="260" y2="145" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="430" y1="145" x2="480" y2="145" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="650" y1="145" x2="700" y2="145" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="850" y1="145" x2="920" y2="145" stroke="#22c55e" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="995" y1="180" x2="995" y2="240" stroke="#22c55e" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="920" y1="275" x2="850" y2="385" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="775" y1="420" x2="775" y2="350" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>  
+  <line x1="850" y1="385" x2="920" y2="385" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="920" y1="385" x2="850" y2="385" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  
+  <!-- Yes/No labels -->
+  <text x="860" y="135" font-family="Inter, sans-serif" font-size="12" fill="#22c55e" font-weight="600">Yes</text>
+  <text x="730" y="270" font-family="Inter, sans-serif" font-size="12" fill="#f87171" font-weight="600">No</text>
+  
+  <!-- Bottom note -->
+  <text x="550" y="490" font-family="Inter, sans-serif" font-size="12" fill="#64748b" text-anchor="middle">Mock workflow = no API keys needed. Production workflow swaps mock nodes for OpenAI, Slack, and real calendar API.</text>
+</svg>
